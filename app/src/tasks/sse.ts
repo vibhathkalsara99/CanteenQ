@@ -49,6 +49,31 @@
  *   1. SSE is plain text: look at every line of the block, not just the first.
  */
 export function readTimerEvent(block: string): string {
-  // ✏️ INSERT YOUR CODE HERE (Task 6)
-  throw new Error('TODO Task 6');
+
+  let event = 'message';
+  let data = '';
+
+  for (const line of block.split('\n')) {
+    const colonIndex = line.indexOf(':');
+    if (colonIndex === -1) continue;
+
+    const field = line.slice(0, colonIndex).trim();
+    const value = line.slice(colonIndex + 1).trim();
+
+    if (field === 'event') {
+      event = value;
+    } else if (field === 'data') {
+      data = value;
+    }
+  }
+
+  if (event === 'ready') {
+    return 'Ready';
+  }
+
+  const parsed = JSON.parse(data) as { secondsLeft: number };
+  const minutes = Math.floor(parsed.secondsLeft / 60);
+  const seconds = parsed.secondsLeft % 60;
+
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
