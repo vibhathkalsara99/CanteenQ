@@ -59,6 +59,44 @@ export type ChatConnection = {
  *   2. Messages arrive through the socket's message handler, as text.
  */
 export function connectChat(url: string, onMessage: (message: ChatMessage) => void): ChatConnection {
-  // ✏️ INSERT YOUR CODE HERE (Task 5)
-  throw new Error('TODO Task 5');
+
+  const ws = new WebSocket(url);
+  const queue: string[] = [];
+  let closed = false;
+
+  ws.onopen = () => {
+    if (closed) return;
+    while (queue.length > 0) {
+      const payload = queue.shift();
+      if (payload !== undefined) {
+        ws.send(payload);
+      }
+    }
+  };
+
+  ws.onmessage = (event) => {
+    if (closed) return;
+    const message = JSON.parse(String(event.data)) as ChatMessage;
+    onMessage(message);
+  };
+
+  return {
+    send(text: string): void {
+      if (closed) return;
+      const payload = JSON.stringify({ type: 'chat', text });
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(payload);
+      } else {
+        queue.push(payload);
+      }
+    },
+    close(): void {
+      closed = true;
+      queue.length = 0;
+      ws.onopen = null;
+      ws.onmessage = null;
+      ws.close();
+    },
+  };
+
 }
