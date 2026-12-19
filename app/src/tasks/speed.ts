@@ -46,6 +46,12 @@
  *   3. Requests sent all at once share the link and slow each other down.
  */
 export async function measureLatency(url: string, runs: number): Promise<number> {
-  // ✏️ INSERT YOUR CODE HERE (Task 2)
-  throw new Error('TODO Task 2');
+  let totalMs = 0;
+
+  for (let i = 0; i < runs; i++) {
+    const start = Date.now();
+    await fetch(`${url}?t=${start}`);
+    totalMs += Date.now() - start;
+  }
+  return Math.round(totalMs / runs);
 }
