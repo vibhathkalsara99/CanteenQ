@@ -1,4 +1,4 @@
 {
-  "indexNumber": "",
+  "indexNumber": "234179R",
   "help": "Type your index number between the quotes, e.g. \"indexNumber\": \"214001A\". This is the only place you type it: the app shows it, sends it with your orders and chat, and the commit check copies it into README.md."
 }
